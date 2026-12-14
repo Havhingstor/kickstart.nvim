@@ -65,7 +65,7 @@ return {
   { 'lukas-reineke/virt-column.nvim', opts = {}, config = function() require('virt-column').setup() end },
   { 'wakatime/vim-wakatime', lazy = false },
   {
-    'nwiizo/codex.nvim',
+    'Havhingstor/codex.nvim',
     event = 'VeryLazy', -- load before selecting text to show Ask/Edit hints
     cmd = {
       'Codex',
@@ -93,6 +93,14 @@ return {
       'CodexHealth',
     },
     opts = {
+      terminal = {
+        window_navigation = {
+          left = '<C-h>',
+          down = '<C-j>',
+          up = '<C-k>',
+          right = '<C-l>',
+        },
+      },
       selection = {
         enabled = true,
         hint = false,
