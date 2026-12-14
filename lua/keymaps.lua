@@ -61,7 +61,7 @@ vim.keymap.set({ 'n', 'v', 'o' }, ']]', 'j0?{<CR>w99[{%/{<CR>', { desc = 'Next t
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
   group = vim.api.nvim_create_augroup('kickstart-highlight-yank', { clear = true }),
-  callback = function() vim.hl.on_yank { timeout = 200 } end,
+  callback = function() vim.hl.hl_op { timeout = 200 } end,
 })
 
 -- Restore cursor position on file open
