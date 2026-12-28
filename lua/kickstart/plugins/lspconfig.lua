@@ -141,6 +141,16 @@ return {
           -- Toggle to show/hide diagnostic messages
           map('<leader>td', function() vim.diagnostic.enable(not vim.diagnostic.is_enabled()) end, '[T]oggle [D]iagnostics')
 
+          map('grs', function()
+            local clients = vim.lsp.get_clients { bufnr = 0 }
+            local names = vim.tbl_map(function(c) return c.name end, clients)
+
+            vim.notify(table.concat(names, '\n'), vim.log.levels.INFO, {
+              title = 'Attached LSPs',
+            })
+          end, '[S]how LSPs')
+          map('grf', function() vim.notify(vim.inspect(vim.lsp.get_clients { bufnr = 0 })) end, 'Show [F]ull LSP Infos')
+
           -- The following two autocommands are used to highlight references of the
           -- word under your cursor when your cursor rests there for a little while.
           --    See `:help CursorHold` for information about when this is executed
