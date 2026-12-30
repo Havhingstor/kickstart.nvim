@@ -13,7 +13,7 @@ return {
   },
   lazy = false,
   keys = {
-    { '\\', ':Neotree reveal<CR>', desc = 'NeoTree reveal', silent = true },
+    { '<C-`>', ':Neotree reveal<CR>', desc = 'NeoTree reveal', silent = true },
     { '°', ':Neotree reveal<CR>', desc = 'NeoTree reveal', silent = true },
   },
   ---@module 'neo-tree'
@@ -23,6 +23,7 @@ return {
       window = {
         mappings = {
           ['°'] = 'close_window',
+          ['<C-`>'] = 'close_window',
         },
       },
       group_empty_dirs = true,
