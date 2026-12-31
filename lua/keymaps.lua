@@ -1,6 +1,26 @@
 -- [[ Basic Keymaps ]]
 --  See `:help vim.keymap.set()`
 
+local REALISM = {
+  NO_FOLLOW = 0,
+  FOLLOW = 1,
+  AS_TYPED = 2,
+}
+
+local function feedKeys(keys, realism, synchronously)
+  local termcodes = vim.api.nvim_replace_termcodes(keys, true, false, true)
+
+  local baseMode = 'n'
+  if realism and realism ~= REALISM.NO_FOLLOW then
+    baseMode = 'm'
+    if realism == REALISM.AS_TYPED then
+      baseMode = baseMode .. 't'
+    end
+  end
+
+  vim.api.nvim_feedkeys(termcodes, baseMode .. (synchronously and 'x' or ''), false)
+end
+
 -- Clear highlights on search when pressing <Esc> in normal mode
 --  See `:help hlsearch`
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
@@ -53,6 +73,54 @@ vim.keymap.set('n', '<C-S-q>', '<C-w><C-w>', { desc = 'Move focus to the other w
 
 vim.keymap.set({ 'n', 'v', 'o' }, '[[', '?{<CR>w99[{', { desc = 'Previous top level {' })
 vim.keymap.set({ 'n', 'v', 'o' }, ']]', 'j0?{<CR>w99[{%/{<CR>', { desc = 'Next top level {' })
+
+local mc = "\"yy/\\V<C-r>=escape(@y, '/')<CR><CR>"
+
+vim.keymap.set('n', '<leader>ni', '*``cgn', { desc = 'Replace the current word and search for it' })
+vim.keymap.set('n', '<leader>nI', '*``cgN', { desc = 'Replace the current word and search for it in reverse' })
+vim.keymap.set('v', '<leader>ni', mc .. '``cgn', { desc = 'Replace the selection and search for it' })
+vim.keymap.set('v', '<leader>nI', mc .. '``cgN', { desc = 'Replace the selection and search for it in reverse' })
+
+function SetupCRMacro()
+  vim.keymap.set('n', '<Enter>', function()
+    vim.keymap.set('n', '<Enter>', '@zn', { desc = 'Replay the macro' })
+    feedKeys('qn', REALISM.NO_FOLLOW, true)
+    vim.cmd 'let @z=strpart(@z,0,strlen(@z)-1)'
+  end, { desc = 'Replay the macro' })
+end
+
+vim.keymap.set('n', '<leader>nm', function()
+  SetupCRMacro()
+  vim.cmd 'normal! *``qz'
+end, { desc = 'Start search for the current word and start recording macro' })
+vim.keymap.set('n', '<leader>nM', function()
+  SetupCRMacro()
+  vim.cmd 'normal! #``qz'
+end, { desc = 'Start search for the current word in reverse and start recording macro' })
+vim.keymap.set('v', '<leader>nm', function()
+  SetupCRMacro()
+  feedKeys(mc .. 'gvqZ')
+  vim.cmd 'let @z="gn"'
+end, { desc = 'Start search for the current word and start recording macro' })
+vim.keymap.set('v', '<leader>nM', function()
+  SetupCRMacro()
+  feedKeys(string.gsub(mc, '/', '?', 1) .. 'gvqZ')
+  vim.cmd 'let @z="gn"'
+end, { desc = 'Start search for the current word and start recording macro' })
+
+function SetupCursor() vim.keymap.set('n', '<Enter>', 'Qn', { desc = 'Add cursor, jump to next' }) end
+
+vim.keymap.set('n', '<C-.>', 'Q*', { desc = 'Add a multicursor at the current position and search for the current word' })
+vim.keymap.set('v', '<C-.>', function()
+  SetupCursor()
+  feedKeys(mc .. '``Qn', nil, true)
+end, { desc = 'Add a multicursor at the selection and search for it' })
+
+vim.keymap.set('n', '<C-S-.>', 'Q#', { desc = 'Add a multicursor at the current position and search for the current word in reverse' })
+vim.keymap.set('v', '<C-S-.>', function()
+  SetupCursor()
+  feedKeys(string.gsub(mc, '/', '?', 1) .. '``Qn', nil, true)
+end, { desc = 'Add a multicursor at the selection and search for it in reverse' })
 
 -- [[ Basic Autocommands ]]
 --  See `:help lua-guide-autocommands`
