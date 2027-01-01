@@ -74,17 +74,21 @@ vim.keymap.set('n', '<C-S-q>', '<C-w><C-w>', { desc = 'Move focus to the other w
 vim.keymap.set({ 'n', 'v', 'o' }, '[[', '?{<CR>w99[{', { desc = 'Previous top level {' })
 vim.keymap.set({ 'n', 'v', 'o' }, ']]', 'j0?{<CR>w99[{%/{<CR>', { desc = 'Next top level {' })
 
-local mc = "\"yy/\\V<C-r>=escape(@y, '/')<CR><CR>"
-
 vim.keymap.set('n', '<leader>ni', '*``cgn', { desc = 'Replace the current word and search for it' })
 vim.keymap.set('n', '<leader>nI', '*``cgN', { desc = 'Replace the current word and search for it in reverse' })
-vim.keymap.set('v', '<leader>ni', mc .. '``cgn', { desc = 'Replace the selection and search for it' })
-vim.keymap.set('v', '<leader>nI', mc .. '``cgN', { desc = 'Replace the selection and search for it in reverse' })
+vim.keymap.set('v', '<leader>ni', function()
+  feedKeys('*``', REALISM.AS_TYPED)
+  feedKeys 'cgn'
+end, { desc = 'Replace the selection and search for it' })
+vim.keymap.set('v', '<leader>nI', function()
+  feedKeys('*``', REALISM.AS_TYPED)
+  feedKeys 'cgN'
+end, { desc = 'Replace the selection and search for it in reverse' })
 
-function SetupCRMacro()
+local function SetupCRMacro()
   vim.keymap.set('n', '<Enter>', function()
     vim.keymap.set('n', '<Enter>', '@zn', { desc = 'Replay the macro' })
-    feedKeys('qn', REALISM.NO_FOLLOW, true)
+    feedKeys('qn', nil, true)
     vim.cmd 'let @z=strpart(@z,0,strlen(@z)-1)'
   end, { desc = 'Replay the macro' })
 end
@@ -99,27 +103,66 @@ vim.keymap.set('n', '<leader>nM', function()
 end, { desc = 'Start search for the current word in reverse and start recording macro' })
 vim.keymap.set('v', '<leader>nm', function()
   SetupCRMacro()
-  feedKeys(mc .. 'gvqZ')
+  feedKeys('*', REALISM.AS_TYPED)
+  feedKeys 'gvqZ'
   vim.cmd 'let @z="gn"'
 end, { desc = 'Start search for the current word and start recording macro' })
 vim.keymap.set('v', '<leader>nM', function()
   SetupCRMacro()
-  feedKeys(string.gsub(mc, '/', '?', 1) .. 'gvqZ')
+  feedKeys('#', REALISM.AS_TYPED)
+  feedKeys 'gvqZ'
   vim.cmd 'let @z="gn"'
 end, { desc = 'Start search for the current word and start recording macro' })
 
-function SetupCursor() vim.keymap.set('n', '<Enter>', 'Qn', { desc = 'Add cursor, jump to next' }) end
+local function minPos(pos1, pos2)
+  if pos1[2] < pos2[2] then
+    return pos1
+  else
+    if pos2[2] < pos1[2] then
+      return pos2
+    end
+  end
 
-vim.keymap.set('n', '<C-.>', 'Q*', { desc = 'Add a multicursor at the current position and search for the current word' })
+  if pos1[3] < pos2[3] then
+    return pos1
+  else
+    if pos2[3] < pos1[3] then
+      return pos2
+    end
+  end
+
+  return pos1
+end
+
+local function getFirstCursorPosition()
+  local beginningPos = minPos(vim.fn.getpos '.', vim.fn.getpos 'v')
+  return { math.max(beginningPos[2], 1), math.max(beginningPos[3] - 1, 0) }
+end
+
+local function SetupCursor() vim.keymap.set('n', '<Enter>', '1Qn', { desc = 'Add cursor, jump to next' }) end
+
+vim.keymap.set('n', '<C-.>', function()
+  SetupCursor()
+  feedKeys '1Q*'
+end, { desc = 'Add a multicursor at the current position and search for the current word' })
 vim.keymap.set('v', '<C-.>', function()
   SetupCursor()
-  feedKeys(mc .. '``Qn', nil, true)
+  local pos = getFirstCursorPosition()
+  feedKeys('*', REALISM.AS_TYPED, true)
+  vim.api.nvim_win_set_cursor(0, pos)
+  feedKeys '1Qn'
 end, { desc = 'Add a multicursor at the selection and search for it' })
 
-vim.keymap.set('n', '<C-S-.>', 'Q#', { desc = 'Add a multicursor at the current position and search for the current word in reverse' })
+vim.keymap.set('n', '<C-S-.>', function()
+  SetupCursor()
+  feedKeys '1Q#'
+end, { desc = 'Add a multicursor at the current position and search for the current word in reverse' })
 vim.keymap.set('v', '<C-S-.>', function()
   SetupCursor()
-  feedKeys(string.gsub(mc, '/', '?', 1) .. '``Qn', nil, true)
+  local pos = getFirstCursorPosition()
+  feedKeys('#', REALISM.AS_TYPED, true)
+  vim.api.nvim_win_set_cursor(0, pos)
+  feedKeys '1Qn'
 end, { desc = 'Add a multicursor at the selection and search for it in reverse' })
 
 -- [[ Basic Autocommands ]]
